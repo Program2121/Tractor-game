@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>15 + 1 बीघा रेत खेत — Farming / Off-road (Jolt Physics)</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="libs/three/three.min.js"></script>
+  <script src="libs/three/OrbitControls.js"></script>
+  <script src="libs/three/GLTFLoader.js"></script>
+  <script src="libs/three/DRACOLoader.js"></script>
+  <script type="module">
+    import initJolt from './libs/jolt/jolt-physics.wasm-compat.js';
+    window.__initJolt = initJolt;
+  </script>
+</head>
+<body>
+  <div class="topbar">
+    <button class="tbtn" id="btn-start">🔑<small>स्टार्ट</small></button>
+    <button class="tbtn" id="btn-stop">⏹<small>बंद</small></button>
+    <button class="tbtn" id="btn-dir">⬆️<small>आगे</small></button>
+    <button class="tbtn" id="btn-veh">🚜<small>बदलो</small></button>
+    <button class="tbtn" id="btn-head">💡<small>लाइट</small></button>
+    <button class="tbtn" id="btn-hazard">⚠️<small>हैज़र्ड</small></button>
+    <button class="tbtn" id="btn-hood">🔧<small>बोनट</small></button>
+    <button class="tbtn" id="btn-night">🌙<small>रात</small></button>
+    <button class="tbtn" id="btn-mode">🎮<small>बटन</small></button>
+    <button class="tbtn" id="btn-set">⚙️<small>सेटिंग</small></button>
+    <button class="tbtn" id="btn-reset">↺<small>रीसेट</small></button>
+  </div>
+
+  <div id="hud">लोड हो रहा है...</div>
+
+  <div id="setPanel">
+    <label>इंजन पावर <b id="lab-hp">30 HP</b></label>
+    <input type="range" id="set-hp" min="10" max="90" step="1" value="30">
+    <label>ट्रैक्टर का वज़न <b id="lab-mass">1000 kg</b></label>
+    <input type="range" id="set-mass" min="600" max="2500" step="50" value="1000">
+    <label>रेत का प्रकार</label>
+    <select id="set-sand">
+      <option value="loose">सूखी ढीली रेत (बहुत नरम)</option>
+      <option value="normal">सामान्य सूखी रेत</option>
+      <option value="damp">नम / कसी रेत (सख़्त)</option>
+    </select>
+    <label><input type="checkbox" id="set-awd" checked> 4WD (चारों पहिये चलें)</label>
+    <label>आवाज़ <b id="lab-vol">80%</b></label>
+    <input type="range" id="set-vol" min="0" max="1" step="0.05" value="0.8">
+    <button id="set-clear">पटरियाँ / गड्ढे मिटाओ</button>
+  </div>
+
+
+  <div id="vehList"><h3><span>🚜 गाड़ी चुनो</span><button id="veh-close">✕ बंद</button></h3><div id="vehCards"></div></div>
+  <div id="showBar">
+    <button id="show-prev">◀</button>
+    <div class="nm"><b id="showName"></b><small id="showSub"></small></div>
+    <button id="show-next">▶</button>
+    <button class="go" id="show-drive">✔ चलाओ</button>
+    <button id="show-close">✕</button>
+  </div>
+
+  <div id="statusBox"></div>
+  <canvas id="canvas3d"></canvas>
+
+  <!-- बाएँ: बटन मोड (◀ ▶) -->
+  <button class="hold round" id="btn-left">◀</button>
+  <button class="hold round" id="btn-right">▶</button>
+  <!-- बाएँ: स्टीयरिंग मोड -->
+  <div id="wheelUI">
+    <svg id="wheelSvg" viewBox="0 0 100 100">
+      <g id="wheelG" style="transform-origin: 50px 50px;">
+        <circle cx="50" cy="50" r="41" fill="none" stroke="#e2e8f0" stroke-width="8"/>
+        <circle cx="50" cy="50" r="41" fill="none" stroke="#0f172a" stroke-width="2" opacity="0.5"/>
+        <line x1="50" y1="50" x2="12" y2="62" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
+        <line x1="50" y1="50" x2="88" y2="62" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
+        <line x1="50" y1="50" x2="50" y2="90" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="9" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+        <rect x="46" y="6" width="8" height="10" rx="2" fill="#ef4444"/>
+      </g>
+    </svg>
+  </div>
+  <!-- दाएँ: ब्रेक + एक्सीलरेटर -->
+  <button class="hold pedal" id="btn-brake">■<small>ब्रेक</small></button>
+  <button class="hold pedal" id="btn-gas">▲<small>एक्सीलरेटर</small></button>
+
+  <!-- खेल का कोड: क्रम ज़रूरी है (ऊपर से नीचे) -->
+  <script src="js/core/status.js"></script>
+  <script src="js/core/scene.js"></script>
+  <script src="js/world/field.js"></script>
+  <script src="js/config/soils.js"></script>
+  <script src="js/world/terrain_data.js"></script>
+  <script src="js/physics/sim.js"></script>
+  <script src="js/world/terrain.js"></script>
+  <script src="js/world/field_objects.js"></script>
+  <script src="js/fx/particles.js"></script>
+  <script src="js/ui/controls.js"></script>
+  <script src="js/audio/engine-dsp.js"></script>
+  <script src="js/audio/audio.js"></script>
+  <script src="js/vehicles/builders.js"></script>
+  <script src="js/config/vehicles.js"></script>
+  <script src="js/vehicles/manager.js"></script>
+  <script src="js/core/camera_fly.js"></script>
+  <script src="js/ui/showroom.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

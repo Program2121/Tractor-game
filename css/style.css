@@ -1,0 +1,65 @@
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #a2d5f7; font-family: sans-serif; }
+    #canvas3d { width: 100%; height: 100%; display: block; touch-action: none; }
+
+    .topbar { position: fixed; top: 8px; left: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; z-index: 10; }
+    .tbtn {
+      width: 52px; height: 46px; border-radius: 12px; background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; font-size: 17px; line-height: 1.1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      touch-action: manipulation; cursor: pointer;
+    }
+    .tbtn small { font-size: 9px; margin-top: 2px; }
+    .tbtn.on { background: #facc15; color: #0f172a; }
+    #btn-start { border-color: #4ade80; } #btn-stop { border-color: #f87171; }
+
+    .hold {
+      position: fixed; z-index: 10; color: #fff; font-weight: bold; background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none; cursor: pointer;
+    }
+    .hold small { font-size: 10px; margin-top: 3px; font-weight: normal; }
+    .hold.down { background: #38bdf8; color: #0f172a; }
+    .round { width: 78px; height: 78px; border-radius: 50%; font-size: 26px; bottom: 26px; }
+    #btn-left { left: 16px; } #btn-right { left: 106px; }
+    .pedal { width: 76px; border-radius: 18px; font-size: 24px; bottom: 22px; }
+    #btn-brake { right: 102px; height: 96px; border-color: rgba(248, 113, 113, 0.8); }
+    #btn-gas { right: 16px; height: 128px; border-color: rgba(74, 222, 128, 0.8); }
+    #btn-brake.down { background: #f87171; } #btn-gas.down { background: #4ade80; }
+
+    #wheelUI { position: fixed; left: 14px; bottom: 20px; width: 150px; height: 150px; z-index: 10; border-radius: 50%; display: none; touch-action: none;
+      background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255, 255, 255, 0.25); }
+    #wheelSvg { width: 100%; height: 100%; display: block; pointer-events: none; }
+
+    #hud { position: fixed; top: 108px; left: 8px; z-index: 9; color: #fff; font-size: 11.5px; line-height: 1.55; pointer-events: none;
+      background: rgba(15, 23, 42, 0.55); padding: 6px 9px; border-radius: 10px; max-width: 70%; }
+    #hud b { color: #facc15; }
+
+    #setPanel { position: fixed; top: 108px; right: 8px; width: 236px; z-index: 12; display: none; color: #fff; font-size: 12px;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(255,255,255,0.25); border-radius: 12px; padding: 10px 12px; }
+    #setPanel label { display: block; margin-top: 8px; }
+    #setPanel input[type=range] { width: 100%; }
+    #setPanel select, #setPanel button { width: 100%; margin-top: 4px; padding: 6px; border-radius: 8px; border: 0; font-size: 12px; }
+    #setPanel b { color: #facc15; float: right; }
+
+
+    #hud { top: 112px; }
+    #vehList { position: fixed; left: 0; right: 0; bottom: 0; display: none; z-index: 30; background: rgba(15,23,42,0.95); color: #fff;
+      border-radius: 18px 18px 0 0; padding: 12px 12px 18px; max-height: 70%; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.25); }
+    #vehList h3 { font-size: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    #vehList h3 button { background: #334155; color: #fff; border: 0; border-radius: 8px; padding: 4px 10px; font-size: 13px; }
+    .vcard { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: rgba(51,65,85,0.7); border: 1px solid rgba(255,255,255,0.15); cursor: pointer; }
+    .vcard.cur { border-color: #4ade80; }
+    .vcard .vi { font-size: 28px; } .vcard .vt { font-size: 14px; line-height: 1.4; } .vcard small { color: #cbd5e1; font-size: 11.5px; }
+    #showBar { position: fixed; left: 8px; right: 8px; bottom: 14px; display: none; z-index: 30; align-items: center; gap: 8px; color: #fff;
+      background: rgba(15,23,42,0.88); border: 1px solid rgba(255,255,255,0.25); border-radius: 16px; padding: 10px 12px; }
+    #showBar .nm { flex: 1; min-width: 0; line-height: 1.35; } #showBar .nm b { font-size: 14px; display: block; } #showBar .nm small { color: #cbd5e1; font-size: 11px; }
+    #showBar button { border: 0; border-radius: 10px; padding: 10px 12px; font-size: 14px; background: #334155; color: #fff; }
+    #showBar button.go { background: #22c55e; color: #052e16; font-weight: bold; }
+    body.showmode .hold, body.showmode #wheelUI, body.showmode #hud { display: none !important; }
+
+    #statusBox { position: fixed; bottom: 190px; left: 16px; right: 16px; z-index: 99; padding: 10px 12px; border-radius: 10px; font-size: 12px; color: #fff;
+      word-break: break-word; display: none; pointer-events: none; text-align: center; }
+    #statusBox.err { background: #7f1d1d; } #statusBox.ok { background: #14532d; } #statusBox.info { background: #1e3a8a; }
